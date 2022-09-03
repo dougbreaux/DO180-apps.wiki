@@ -85,3 +85,16 @@ OpenShift makes external access to containers both scalable and simpler by defin
 
 Each service is assigned a unique IP address for clients to connect to. This IP address comes from another internal OpenShift SDN, distinct from the
  pods' internal network, but visible only to pods. Each pod matching the  <code class="code">selector</code> is added to the service resource as an endpoint.
+
+## Discovering Services
+
+An application typically finds a service IP address and port by using environment variables. For each service inside an OpenShift project, the following environment variables are automatically defined and injected into containers for all pods inside the same project:
+
+*    SVC_NAME_SERVICE_HOST is the service IP address.
+*    SVC_NAME_SERVICE_PORT is the service TCP port.
+
+Another way to discover a service from a pod is by using the OpenShift internal DNS server, which is visible only to pods. Each service is dynamically assigned an SRV record with an FQDN of the form:
+```
+SVC_NAME .PROJECT_NAME.svc.cluster.local
+```
+When discovering services using environment variables, a pod has to be created and started only after the service is created. If the application was written to discover services using DNS queries, however, it can find services created after the pod was started.
