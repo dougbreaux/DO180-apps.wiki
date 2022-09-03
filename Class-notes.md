@@ -26,3 +26,29 @@ The Containerfile should contain at most one ENTRYPOINT and one CMD instruction.
 Podman can override the CMD instruction when starting a container. If present, all parameters for the podman run command after the image name form the CMD instruction.
 
 Another approach is using the default ENTRYPOINT and the CMD instruction to define the initial command. 
+
+## ADD and COPY
+
+The ADD and COPY instructions have two forms:
+
+*    The Shell form:
+```Dockerfile
+    ADD <_source_ >... <_destination_ >
+    COPY <_source_ >... <_destination_>
+```
+*    The Exec form:
+```Dockerfile
+    ADD ["<_source_ >",... "<_destination_ >"]
+    COPY ["<_source_ >",... "<_destination_>"]
+```
+If the source is a file system path, it must be inside the working directory.
+
+The ADD instruction also allows you to specify a resource using a URL.
+```Dockerfile
+ADD http://someserver.com/filename.pdf /var/www/html
+```
+If the source is a compressed file, then the ADD instruction decompresses the file to the destination folder. The COPY instruction does not have this functionality.
+
+| **Warning** |
+| --- |
+| Both the ADD and COPY instructions copy the files, retaining permissions, with root as the owner, even if the USER instruction is specified. Red Hat recommends using a RUN instruction after the copy to change the owner and avoid permission denied errors. |
