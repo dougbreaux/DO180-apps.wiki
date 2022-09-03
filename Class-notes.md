@@ -73,3 +73,15 @@ Containers inside Kubernetes pods should not connect to each other's dynamic IP 
 External access to containers is more complicated. Kubernetes services can be set as a NodePort service type. With this type of service, Kubernetes allocates a network port from a predefined range in each of the cluster nodes and proxies it into your service. Unfortunately, this approach does not scale well.
 
 OpenShift makes external access to containers both scalable and simpler by defining route resources. A route defines external-facing DNS names and ports for a service. A router (ingress controller) forwards HTTP and TLS requests to the service addresses inside the Kubernetes SDN. The only requirement is that the desired DNS names are mapped to the IP addresses of the RHOCP router nodes.
+
+# Red Hat OpenShift I: Containers & Kubernetes
+
+[Red Hat OpenShift I: Containers & Kubernetes](https://rol.redhat.com/rol/app/courses/do180-4.6/pages/ch06s03)
+
+## Describing Service Resource Definition Syntax
+
+* ports is an array of objects that describes network ports exposed by the service. The targetPort attribute has to match a containerPort from a pod container definition, and the port  attribute is the port that is exposed by the service. Clients connect  to the service port and the service forwards packets to the pod targetPort.
+* selector is how the service finds pods to  forward packets to. The target pods need to have matching labels in  their metadata attributes. If the service finds multiple pods with  matching labels, it load balances network connections between them.
+
+Each service is assigned a unique IP address for clients to connect to. This IP address comes from another internal OpenShift SDN, distinct from the
+ pods' internal network, but visible only to pods. Each pod matching the  <code class="code">selector</code> is added to the service resource as an endpoint.
