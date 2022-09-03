@@ -50,6 +50,10 @@ ADD http://someserver.com/filename.pdf /var/www/html
 ```
 If the source is a compressed file, then the ADD instruction decompresses the file to the destination folder. The COPY instruction does not have this functionality.
 
-| **Warning** |
-| --- |
-| Both the ADD and COPY instructions copy the files, retaining permissions, with root as the owner, even if the USER instruction is specified. Red Hat recommends using a RUN instruction after the copy to change the owner and avoid permission denied errors. |
+> **Warning** 
+> Both the ADD and COPY instructions copy the files, retaining permissions, with root as the owner, even if the USER instruction is specified. Red Hat recommends using a RUN instruction after the copy to change the owner and avoid permission denied errors. |
+
+# Guided Exercise: Creating a Basic Apache Container Image
+
+> **Note**
+> Podman creates many anonymous intermediate images during the build process. They are not be listed unless -a is used. Use the --layers=false option of the build subcommand to instruct Podman to delete intermediate images.
