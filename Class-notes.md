@@ -174,3 +174,10 @@ Trigger a new build with the oc start-build build_config_name command
 ### Relationship Between Build and Deployment
 
 The `BuildConfig` and `Deployment` resources do not interact directly. The `BuildConfig` resource creates or updates a container image. The `Deployment` reacts to this new image or updated image event and creates pods from the container image.
+
+# Creating Applications with the OpenShift Web Console
+
+## Accessing the OpenShift Web Console
+
+The OpenShift web console runs as one or more pods, each pod running on a Control Plane.
+
