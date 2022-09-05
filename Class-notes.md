@@ -181,3 +181,20 @@ The `BuildConfig` and `Deployment` resources do not interact directly. The `Buil
 
 The OpenShift web console runs as one or more pods, each pod running on a Control Plane.
 
+# Chapter 7. Deploying Multi-Container Applications
+
+[Chapter 7. Deploying Multi-Container Applications](https://rol.redhat.com/rol/app/courses/do180-4.6/pages/ch07)
+
+## Considerations for Multi-Container Applications
+
+### Discovering Services in a Multi-Container Application
+
+#### Rootfull containers
+
+Podman uses Container Network Interface (CNI) to create a software-defined network (SDN) between all containers in the host. Unless stated otherwise, CNI assigns a new IP address to a container when it starts.
+
+Each container exposes all ports to other containers in the same SDN. As such, services are readily accessible within the same network. The containers expose ports to external networks only by explicit configuration.
+
+#### Rootless containers
+
+Rootless containers do not support software-defined network (SDN). Therefore, the container's IP address is not available to communicate with other containers on the host. We can achieve networking between rootless containers by using port-forwarding. Port-forwarding allows external access to a container service from the host.
