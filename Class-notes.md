@@ -210,3 +210,13 @@ Using environment variables allows you to share information between containers w
 Pods are attached to a Kubernetes namespace, which OpenShift calls a project. When a pod starts, Kubernetes automatically adds a set of environment variables for each service defined on the same namespace.
 
 Any service defined on Kubernetes generates environment variables for the IP address and port number where the service is available. Kubernetes automatically injects these environment variables into the containers from pods in the same namespace. 
+
+## Summary
+
+In this chapter, you learned:
+
+*    Software-defined networks enable communication between containers. Containers must be attached to the same software-defined network to communicate.
+*    Containerized applications cannot rely on fixed IP addresses or host names to find services.
+*    Podman uses Container Network Interface (CNI) to create a software-defined network and attaches all containers on the host to that network. Kubernetes and OpenShift create a software-defined network between all containers in a pod.
+*    Within the same project, Kubernetes injects a set of variables for each service into all pods.
+*    OpenShift templates automate creating applications consisting of multiple resources. Template parameters allow using the same values when creating multiple resources.
