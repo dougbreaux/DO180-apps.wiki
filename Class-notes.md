@@ -275,3 +275,52 @@ oc create -f <pv_resource_file>
 OpenShift pulls images from the source indicated in an image stream unless it locates a locally-cached image on the node where the pod is scheduled to run. If you push a new image to the registry with the same name and tag, you must remove the image from each node the pod is scheduled on with the command `podman rmi`.
 
 Run the `oc adm prune` command for an automated way to remove obsolete images and other resources.
+
+## Enabling Remote Debugging with Port Forwarding
+
+Another use for the port forwarding feature is enabling remote debugging. Many integrated development environments (IDEs) provide the capability to remotely debug an application.
+
+## OpenShift Events
+
+OpenShift events signal significant actions like starting a container or destroying a pod.
+
+To read OpenShift events, use the get subcommand with the events resource type for the oc command, as follows:
+```shell
+$ oc get events
+```
+Events listed by the oc command this way are not filtered and span the whole RHOCP cluster. Using a pipe to standard UNIX filters such as grep can help, but OpenShift offers an alternative in order to consult cluster events. The approach is provided by the describe subcommand.
+
+For example, to only retrieve the events that relate to a mysql pod, refer Events field from the output of oc describe pod mysql command:
+```shell
+$ oc describe pod mysql
+```
+
+## Transferring Files To and From Containers
+
+### podman cp
+
+The cp subcommand allows users to copy files both into and out of a running container. To copy a file into a container named todoapi, run the following command.
+```shell
+    $ podman cp standalone.conf todoapi:/opt/jboss/standalone/conf/standalone.conf
+```
+To copy a file from the container to the host, flip the order of the previous command.
+```shell
+    $ podman cp todoapi:/opt/jboss/standalone/conf/standalone.conf .
+```
+
+###  podman exec
+
+For containers that are already running, the podman exec command can be piped to pass files both into and out of the running container by appending commands that are executed in the container. The following example shows how to pass in and execute a SQL file inside a MySQL container:
+```shell
+    $ podman exec -i <container>  mysql -uroot -proot < /path/on/host/db.sql < db.sql
+```
+Using the same concept, it is possible to retrieve data from a running container and place it in the host machine. A useful example of this is the usage of the mysqldump utility, which creates a backup of MySQL database from the container and places it on the host.
+```shell
+    $ podman exec -it <containerName> sh \
+    > -c 'exec mysqldump -h"$MYSQL_PORT_3306_TCP_ADDR" \
+    > -P"$MYSQL_PORT_3306_TCP_PORT" \
+    > -uroot -p"$MYSQL_ENV_MYSQL_ROOT_PASSWORD" items' > db_dump.sql
+```
+The previous command uses the container environment variables to connect to the MySQL server to execute the mysqldump command and redirects the output to a file on the host machine. It assumes that the container image provides the mysqldump utility, so there is no need to install the MySQL administration tools on the host.
+
+The `oc rsync` command provides functionality similar to `podman cp` for containers running under OpenShift pods.
