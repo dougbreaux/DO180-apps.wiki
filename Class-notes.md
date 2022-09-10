@@ -220,3 +220,24 @@ In this chapter, you learned:
 *    Podman uses Container Network Interface (CNI) to create a software-defined network and attaches all containers on the host to that network. Kubernetes and OpenShift create a software-defined network between all containers in a pod.
 *    Within the same project, Kubernetes injects a set of variables for each service into all pods.
 *    OpenShift templates automate creating applications consisting of multiple resources. Template parameters allow using the same values when creating multiple resources.
+
+# Chapter 8. Troubleshooting Containerized Applications
+
+[Chapter 8. Troubleshooting Containerized Applications](https://rol.redhat.com/rol/app/courses/do180-4.6/pages/ch08)
+
+## Introduction to the S2I Process
+
+It is important to understand the basic workflow for most of the programming languages supported by OpenShift. The S2I image creation process is composed of two major steps:
+
+*    Build step: Responsible for compiling source code, downloading library dependencies, and packaging the application as a container image. Furthermore, the build step pushes the image to the OpenShift registry for the deployment step. The BuildConfig (BC) OpenShift resources drive the build step.
+*    Deployment step: Responsible for starting a pod and making the application available for OpenShift. This step executes after the build step, but only if the build step succeeded. The Deployment OpenShift resources drive the deployment step.
+
+For the S2I process, each application uses its own BuildConfig and Deployment objects, the name of which matches the application name. The deployment process aborts if the build fails.
+
+The S2I process starts each step in a separate pod. The build process creates a pod named <application-name>-build-<number>-<string>. For each build attempt, the entire build step executes and saves a log. Upon a successful build, the application starts on a separate pod named as <application-name>-<string>.
+
+Deployment logs can be checked with the oc command:
+```shell
+$ oc logs deployment/<application-name>
+```
+If the deployment is running or has failed, the command returns the logs of the process deployment process. Otherwise, the command returns the logs from the application's pod.
