@@ -241,3 +241,37 @@ Deployment logs can be checked with the oc command:
 $ oc logs deployment/<application-name>
 ```
 If the deployment is running or has failed, the command returns the logs of the process deployment process. Otherwise, the command returns the logs from the application's pod.
+
+## Describing Common Problems
+
+### Troubleshooting Permission Issues
+
+OpenShift runs S2I containers using Red Hat Enterprise Linux as the base image, and any runtime difference may cause the S2I process to fail. Sometimes, the developer runs into permission issues, such as access denied due to the wrong permissions, or incorrect environment permissions set by administrators. S2I images enforce the use of a different user than the root user to access file systems and external resources. Also, Red Hat Enterprise Linux 7 enforces SELinux policies that restrict access to some file system resources, network ports, or process.
+
+Some containers may require a specific user ID, whereas S2I is designed to run containers using a random user as per the default OpenShift security policy.
+
+To solve this issue, relax the OpenShift project security with the command oc adm policy:
+```shell
+[user@host ~]$ oc adm policy add-scc-to-user anyuid -z default
+```
+This oc adm policy command enables OpenShift executing container processes with non-root users. But the file systems used in the container must also be available for the running user. This is specially important when the container contains volume mounts.
+
+To avoid file system permission issues, local folders used for container volume mounts must satisfy the following:
+
+*    The user executing the container processes must be the owner of the folder, or have the necessary rights. Use the `chown` command to update folder ownership.
+*    The local folder must satisfy the SELinux requirements to be used as a container volume. Assign the `container_file_t group` to the folder by using the `semanage fcontext -a -t container_file_t <folder>` command, then refresh the permissions with the `restorecon -R <folder>` command.
+
+### Troubleshooting Volume Mount Errors
+
+When redeploying an application that uses a persistent volume on a local file system, a pod might not be able to allocate a persistent volume claim even though the persistent volume indicates that the claim is released.
+
+To resolve the issue, delete the persistent volume claim and then the persistent volume. Then recreate the persistent volume:
+```shell
+oc delete pv <pv_name>
+oc create -f <pv_resource_file>
+```
+### Troubleshooting Obsolete Images
+
+OpenShift pulls images from the source indicated in an image stream unless it locates a locally-cached image on the node where the pod is scheduled to run. If you push a new image to the registry with the same name and tag, you must remove the image from each node the pod is scheduled on with the command `podman rmi`.
+
+Run the `oc adm prune` command for an automated way to remove obsolete images and other resources.
