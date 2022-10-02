@@ -57,6 +57,45 @@ OpenShift adds the following features to a Kubernetes cluster:
 - Metrics and logging
 - Unified UI
 
+# [Using Rootless Containers](https://rol.redhat.com/rol/app/courses/do180-4.6/pages/ch02s03)
+
+## Advantages of Rootless Containers
+
+Rootless containers are a new concept of containers that do not require root privileges to run. Rootless containers are advantageous from a security perspective for several reasons, including:
+
+-    Allows code to run inside a rootless container with root privileges, without having to run as the host's root user.
+-    Adds a new security layer; if the container engine is compromised, then the attacker will not gain root privileges on the host.
+-    Allows multiple unprivileged users to run containers on the same machine.
+-    Allows isolation inside nested containers.
+
+Despite all of these advantages, running rootless containers has several limitations, including:
+
+-    Dropped capabilities
+-    Binding to ports less than 1024
+-    Volume mounting other content
+
+## Understanding Rootless Containers
+
+To understand how rootless containers work, consider the following concepts.
+
+### User Namespaces
+
+Containers use Linux namespaces to isolate themselves from the host on which they run. In particular, the User namespace is used to make containers rootless. This namespace maps user and group IDs so that a process inside the namespace might appear to be running under a different ID.
+
+Rootless containers use the User namespace to make application code appear to be running as root. However, from the host's perspective, permissions are limited to those of a regular user. If an attacker manages to escape the user namespace onto the host, then it will have only the capabilities of a regular, unprivileged user.
+
+### Networking
+
+To allow proper networking inside a container, a Virtual Ethernet device is created. This poses a problem for rootless containers because only a real root user has the privileges to create this and similar devices.
+
+On a rootless container, networking is usually managed by Slirp. It works by forking into the container's user and network namespaces and creating a tap device that becomes the default route. Then, it passes the device's file descriptor to the parent, who runs in the default network namespace and can now communicate with both the container and the internet.
+
+### Storage
+
+By default, container engines use a special driver called Overlay2 (or Overlay) to create a layered file system that is efficient in both capacity and performance. This cannot be done with rootless containers, because most Linux distributions do not allow mounting overlay file systems in user namespaces.
+
+For rootless containers, the solution is to create a new storage driver. The FUSE-OverlayFS is a user-space implementation of Overlay, which is more efficient than the VFS storage driver used before and can run inside user namespaces.
+
 # [Building Custom Container Images with Containerfiles](https://rol.redhat.com/rol/app/courses/do180-4.6/pages/ch05s03)
 
 * EXPOSE indicates that the container listens on the specified network port at runtime. The EXPOSE instruction defines metadata only; it does not make ports accessible from the host. The -p option in the podman run command exposes container ports from the host.
