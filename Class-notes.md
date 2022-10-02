@@ -1,6 +1,44 @@
-# Building Custom Container Images with Containerfiles
+# [Overview of Container Architecture](https://rol.redhat.com/rol/app/courses/do180-4.6/pages/ch01s03)
 
-[Building Custom Container Images with Containerfiles](https://rol.redhat.com/rol/app/courses/do180-4.6/pages/ch05s03)
+## Introducing Container History
+
+### Namespaces
+
+A namespace isolates specific system resources usually visible to all processes. Inside a namespace, only processes that are members of that namespace can see those resources. Namespaces can include resources like network interfaces, the process ID list, mount points, IPC resources, and the system's host name information.
+
+### Control groups (cgroups)
+
+Control groups partition sets of processes and their children into groups to manage and limit the resources they consume. Control groups place restrictions on the amount of system resources processes might use. Those restrictions keep one process from using too many resources on the host.
+
+### Seccomp
+
+Developed in 2005 and introduced to containers circa 2014, Seccomp limits how processes could use system calls. Seccomp defines a security profile for processes, whitelisting the system calls, parameters and file descriptors they are allowed to use.
+
+### SELinux
+
+Security-Enhanced Linux (SELinux) is a mandatory access control system for processes. Linux kernel uses SELinux to protect processes from each other and to protect the host system from its running processes. Processes run as a confined SELinux type that has limited access to host system resources.
+
+## Describing Linux Container Architecture
+
+From the Linux kernel perspective, a container is a process with restrictions. However, instead of running a single binary file, a container runs an image. An image is a file-system bundle that contains all dependencies required to execute a process: files in the file system, installed packages, available resources, running processes, and kernel modules.
+
+# [Overview of Kubernetes and OpenShift](https://rol.redhat.com/rol/app/courses/do180-4.6/pages/ch01s05)
+
+## Limitations of Containers
+
+Containers provide an easy way to package and run services. As the number of containers managed by an organization grows, the work of manually starting them rises exponentially along with the need to quickly respond to external demands.
+
+When using containers in a production environment, enterprises often require:
+
+-    Easy communication between a large number of services.
+-    Resource limits on applications regardless of the number of containers running them.
+-    Responses to application usage spikes to increase or decrease running containers.
+-    Reaction to service deterioration.
+-    Gradual roll-out of new release to a set of users.
+
+Enterprises often require a container orchestration technology because container runtimes (such as Podman) do not adequately address the above requirements.
+
+# [Building Custom Container Images with Containerfiles](https://rol.redhat.com/rol/app/courses/do180-4.6/pages/ch05s03)
 
 * EXPOSE indicates that the container listens on the specified network port at runtime. The EXPOSE instruction defines metadata only; it does not make ports accessible from the host. The -p option in the podman run command exposes container ports from the host.
 * ENTRYPOINT specifies the default command to execute when the image runs in a container. If omitted, the default ENTRYPOINT is /bin/sh -c.
