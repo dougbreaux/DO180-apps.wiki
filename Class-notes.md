@@ -38,6 +38,25 @@ When using containers in a production environment, enterprises often require:
 
 Enterprises often require a container orchestration technology because container runtimes (such as Podman) do not adequately address the above requirements.
 
+## Kubernetes Features
+
+Kubernetes offers the following features on top of a container infrastructure:
+
+- Service discovery and load balancing
+- Self-healing
+- Automated rollout
+- Secrets and configuration management
+- Operators
+
+## OpenShift Features
+
+OpenShift adds the following features to a Kubernetes cluster:
+
+- Integrated developer workflow - RHOCP integrates a built-in container registry, CI/CD pipelines, and S2I, a tool to build artifacts from source repositories to container images.
+- Routes
+- Metrics and logging
+- Unified UI
+
 # [Building Custom Container Images with Containerfiles](https://rol.redhat.com/rol/app/courses/do180-4.6/pages/ch05s03)
 
 * EXPOSE indicates that the container listens on the specified network port at runtime. The EXPOSE instruction defines metadata only; it does not make ports accessible from the host. The -p option in the podman run command exposes container ports from the host.
