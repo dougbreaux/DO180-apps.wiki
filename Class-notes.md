@@ -96,6 +96,40 @@ By default, container engines use a special driver called Overlay2 (or Overlay) 
 
 For rootless containers, the solution is to create a new storage driver. The FUSE-OverlayFS is a user-space implementation of Overlay, which is more efficient than the VFS storage driver used before and can run inside user namespaces.
 
+# [Attaching Persistent Storage to Containers](https://rol.redhat.com/rol/app/courses/do180-4.6/pages/ch03s03)
+
+## Preparing Permanent Storage Locations
+
+A running container gets a new layer over its base container image, and this layer is the container storage. At first, this layer is the only read/write storage available for the container, and it is used to create working files, temporary files, and log files. Those files are considered volatile. An application does not stop working if they are lost. The container storage layer is exclusive to the running container, so if another container is created from the same base image, it gets another read/write layer. This ensures the each container's resources are isolated from other similar containers.
+
+Ephemeral container storage is not sufficient for applications that need to keep data beyond the life of the container, such as databases. To support such applications, the administrator must provide a container with persistent storage.
+
+### Preparing the Host Directory
+
+Podman can mount host directories inside a running container.
+
+A container runs as a host operating system process, under a host operating system user and group ID, so the host directory must be configured with ownership and permissions allowing access to the container. In RHEL, the host directory also needs to be configured with the appropriate SELinux context, which is container_file_t. Podman uses the container_file_t SELinux context to restrict which files on the host system the container is allowed to access. This avoids information leakage between the host system and the applications running inside containers.
+
+One way to set up the host directory is described below:
+
+1.    Create a directory:
+```shell
+    [user@host ~]$ mkdir /home/student/dbfiles
+```
+2.    The user running processes in the container must be capable of writing files to the directory. The permission should be defined with the numeric user ID (UID) from the container. For the MySQL service provided by Red Hat, the UID is 27. The podman unshare command provides a session to execute commands within the same user namespace as the process running inside the container.
+```shell
+    [user@host ~]$ podman unshare chown -R 27:27 /home/student/dbfiles
+```
+3.    Apply the container_file_t context to the directory (and all subdirectories) to allow containers access to all of its contents.
+```shell
+    [user@host ~]$ sudo semanage fcontext -a -t container_file_t '/home/student/dbfiles(/.*)?'
+```
+4.    Apply the SELinux container policy that you set up in the first step to the newly created directory:
+```shell
+    [user@host ~]$ sudo restorecon -Rv /home/student/dbfiles
+```
+The host directory must be configured before starting the container that uses the directory.
+
 # [Building Custom Container Images with Containerfiles](https://rol.redhat.com/rol/app/courses/do180-4.6/pages/ch05s03)
 
 * EXPOSE indicates that the container listens on the specified network port at runtime. The EXPOSE instruction defines metadata only; it does not make ports accessible from the host. The -p option in the podman run command exposes container ports from the host.
